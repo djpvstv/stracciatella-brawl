@@ -97,4 +97,6 @@ word 0x117E00 @ $8042207C     # Decreases MenuInstance heap by 48KB: 16KB is to 
 
 .include Source/Extras/Console.asm	# Only use this on a Wii or Wii U! The codes in this are necessary for the slower specifications of the actual console.
 
-.include Source/Extras/More.asm
+.include Source/Rex/UITouchups.asm
+.include Source/Rex/Tags.asm
+.include Source/Rex/Rules.asm
