@@ -1,25 +1,25 @@
 ############################################################################
-# RSBE01.txt    												           #
-#                        												   #
+# RSBE01.txt    												                                   #
+#                                               												   #
 # Requires GCTRealMate and the source folder provided to assemble the GCT! #
-#																		   #
+#                                   																		   #
 # GCTconvert codes are compatible, if you want to add your own codes, add  #
 # them to this txt file, but be mindful of the size of the resulting GCT,  #
-# as making it too big will cause it to fail entirely!!!				   #
-#																		   #
+# as making it too big will cause it to fail entirely!!!				           #
+#																		                                       #
 # If you wish to keep your new codes organized, you can also summon        #
-# separate text files by using .include Source/<filename>, 				   #
+# separate text files by using .include Source/<filename>, 				         #
 # or simply add them to there, directly. To disable one, simply place an   #
-# exclamation point in front of the name of that code!	 				   #
+# exclamation point in front of the name of that code!	 				           #
 #                                                                          #
-# Enjoy your custom Brawl!!												   #
+# Enjoy your custom Brawl!!												                         #
 ############################################################################
 
 #############################################################################
 ######################          Backend Codes          ######################
 #############################################################################
 
-.include Source/P+Ex/Hooktype.asm
+.include Source/Community/Hooktype.asm
 
 .include Source/Rex/USBGecko.asm
 .include Source/Rex/RAM-EX.asm
@@ -145,9 +145,9 @@ Stock/Frame Control not disabled in 300% Mode 1.1 [wiiztec]
 op li r0, 0 	@ $806A5C94
 op NOP		@ $806844DC
 
-####################################
+##################################
 Special Mode flags clear [wiiztec]
-####################################
+##################################
 * 2156369C 41517A00
 * 42000000 90000000
 * 0217F378 00030000
@@ -248,9 +248,9 @@ op lwz r0, 0x44(r3) @ $8081AD08
 op cmplwi r0, 0		@ $8081AD0C
 op beq- 0x30		@ $8081AD10
 
-######################################################
+#####################################################
 1 Player Matches in Time Mode only [InternetExplorer]
-######################################################
+#####################################################
 * C268D420 00000007
 * 2C060000 4181000C
 * 39000001 48000020
@@ -261,19 +261,19 @@ op beq- 0x30		@ $8081AD10
 * 60000000 00000000
 * 0468D424 41820024
 
-############################
+##########################
 1 Team Matches [spunit262]
-############################
+##########################
 op li r3, 0 @ $8068D534
 
-#####################################
+###################################
 Online Handicap Disable [spunit262]
-#####################################
+###################################
 op nop @ $806F3DA4
 
-#####################################
+#############################
 Training Room Item Fix [ds22]
-#####################################
+#############################
 op nop @ $806D1704
 
 ################
@@ -283,9 +283,9 @@ op nop @ $800E5DE8
 op nop @ $80953184
 op nop @ $80953224
 
-###################################################
+##################################################
 Allow Pausing When Set to Off v3 [standardtoaster]
-###################################################
+##################################################
 HOOK @ $800505C8
 {
   mfcr r12
@@ -298,9 +298,9 @@ loc_0x18:
   mtcr r12
 }
 
-##################################################
+#################################################
 Match Loss Clears Pause Address [standardtoaster]
-##################################################
+#################################################
 HOOK @ $808363AC
 {
   lis r4, 0x8058
@@ -310,9 +310,9 @@ HOOK @ $808363AC
   li r4, 0x110
 }
 
-#################################################
+################################################
 Match Win Clears Pause Address [standardtoaster]
-#################################################
+################################################
 HOOK @ $8083634C
 {
   lis r10, 0x8058
@@ -361,15 +361,19 @@ Finish:
 	stw r0, 0(r30)	# Original operation
 }
 
-#############################################
+##########################################
 Allow 2x Speed Setting in Training [Magus]
-#############################################
-* 041058C8 2C1E0006
-* 041058E4 3BC00005
-* 049629E8 40800008
-* C29629F4 00000002
-* 3860005A 41820008
-* 38600078 00000000
+##########################################
+op cmpwi r30, 6 @ $801058C8
+op li r30, 5    @ $801058E4
+op bge 0x8      @ $809629E8
+
+HOOK @ $809629F4
+{
+	li r3, 90
+	beq %END%
+	li r3, 120
+}
 
 #########################
 Unrestricted Pause Camera
@@ -405,9 +409,9 @@ op fmr f0, f3	@ $8009E9C8
 * 0417F36C 01000000             # 32-Bit Write @ $(ba + 0x0017F36C):  0x01000000
 * E0000000 80008000             # Full Terminator: ba = 0x80000000, po = 0x80000000
 
-#################################################
+################################################
 [Legacy TE] Disable Challenger Approaches [ds22]
-#################################################
+################################################
 op stw r24, 8(r15) @ $806F5D58
 
 ###################################################################
@@ -415,9 +419,9 @@ op stw r24, 8(r15) @ $806F5D58
 ###################################################################
 HOOK @ $806F1984
 {
-	lbz r3, 0xA(r29);
+	lbz r3, 0xA(r29)
 	ori r3, r3, 1
-	stb r3, 0xA(r29);
+	stb r3, 0xA(r29)
 }
 
 ################################################################
@@ -442,7 +446,6 @@ multiplayer:
 singleplayer:
   	cmpwi r6, 0x0
 }
-
 ############################################################
 [Legacy TE] Always use PACs instead of PCS files [DukeItOut]
 ############################################################
@@ -470,7 +473,6 @@ HOOK @ $801D84C8
   b checkValidPointer
 
 printStackTrace:
-loc_0x3C:
   lwz r6, 0(r25)
   mr r5, r25
   lwz r7, 4(r25)
@@ -528,12 +530,7 @@ printInstructionCrash:
 op li r7, 0 @ $801dbf60
 op li r8, 0 @ $801dbf68
 
-.include Source/P+Ex/EffectsEX.asm
-
-##########################################
-Sword Trail Hitlag fix [MarioDox]
-##########################################
-op nop @ $800659f4 #pauseGroup/[ecTraceMgr]
+.include Source/Community/TrailEffects.asm
 
 ######################################
 Bone Visibility Stabilizer [DukeItOut]
@@ -542,7 +539,7 @@ Bone Visibility Stabilizer [DukeItOut]
 # Prevents a potential hang related
 # to trying to set up visibility of
 # model parts that do not exist.
-#####################################						
+######################################
 HOOK @ $80043DD8
 {
 	lwz r0, 0xE8(r27)	# \
@@ -621,12 +618,11 @@ HOOK @ $801f3058
   cmpwi r3, 0
   bne %end%
   lis r12, 0x801f
-  ori r12, r12, 0x30a8E
+  ori r12, r12, 0x30a8
   mtctr r12
   bctr
 }
 
-.include  Source/ProjectM/CloneEngine.asm
 
 .include Source/CodeMenu/CodeMenu.asm
 .include Source/CodeMenu/BigHeadMode.asm
@@ -638,12 +634,63 @@ HOOK @ $801f3058
 #.include Source/Project+/TripRate.asm
 .include Source/Project+/CompressPAC.asm
 .include Source/Project+/FilePatchCode.asm
-.include Source/P+Ex/WaveIDIntercept.asm
+.include Source/Community/WaveIDIntercept.asm
 .include Source/Project+/Memory.asm
 
 #############################################################################
 ######################          Engine Codes          #######################
 #############################################################################
+
+####################################################
+!Hitstop Multipliers Apply on Shield [Eon, QuickLava]
+####################################################
+HOOK @ $80840324    # lands 0xC8 bytes into symbol "notifyEventCollisionShield/[Fighter]/fighter.o" @ 0x8084025C
+{
+  mr r29, r3           # Restore Original Instruction
+  mr r4, r3            # Move soCollisionAttackData* into r4
+  lis r5, 0x1000       # \
+  ori r5, r5, 0x0006   # / Prepare r5 with LA-Int[6]
+  lwz r3, 0xD8(r28)    # \ 
+  lwz r3, 0x64(r3)     # / Get soWorkManageModule from moduleAccesser
+  lwz r12, 0x00(r3)    # \
+  lwz r12, 0x1C(r12)   # | 
+  mtctr r12            # | Call setInt to store the attack data for later use
+  bctrl                # /  
+  mr r3, r29           # Restore r3
+}
+HOOK @ $808406B8    # lands 0x230 bytes into symbol "notifyEventCollisionShieldCheck/[Fighter]/fighter.o" @ 0x80840484
+{
+  lwz r3, 0x60(r31)    # \
+  lwz r3, 0xD8(r3)     # | soWorkManageModule from moduleAccesser
+  lwz r3, 0x64(r3)     # /
+  lis r4, 0x1000       # \
+  ori r4, r4, 0x0006   # / Prepare r4 with LA-Int[6]
+  lwz r12, 0x00(r3)    # \
+  lwz r12, 0x18(r12)   # | 
+  mtctr r12            # | Call getInt!
+  bctrl                # /
+  mr r4, r3            # Move returned soCollisionAttackData* pointer into r4
+  lwz r3, 0x60(r31)    # Load soModuleAccesser* into r3
+  li r5, 0x00          # Set r5 to 0
+  lfs f1, 0x120(r31)   # Load damage dealt by triggering attack into fr1
+  fdivs f2, f1, f1     # Divide damage dealt by itself into f2 to get 1.0
+  fmr f3, f2           # Then copy that into f3 as well.
+  lis r12, 0x8076      # \
+  ori r12, r12, 0xE14C # / Set up pointer to calcHitStopFrame/[soDamageUtilActor] in preparation for call!
+}
+HOOK @ $808406C4    # lands 0x240 bytes into symbol "notifyEventCollisionShieldCheck/[Fighter]/fighter.o" @ 0x80840484
+{
+  mr r4, r3            # Copy returned frame count into r4.
+  lwz r3, 0x60(r31)    # \
+  lwz r3, 0xD8(r3)     # | soStopModule from moduleAccesser
+  lwz r3, 0x44(r3)     # /
+  li r5, 0x00          # Set r5 to 0x00
+  lwz r12, 0x00(r3)    # \
+  lwz r12, 0x48(r12)   # |
+  mtctr r12            # | Call setHitStopFrame!
+  bctrl                # /
+  li r3, 0x01          # Restore Original Instruction
+}
 
 #############################################
 !Shorthop Footstool Multiplier (0.75x) [Magus]
@@ -671,9 +718,9 @@ HOOK @ $80856238
   stfs f0, 0x6C(r25)
 }
 
-##########################################################
-!Custom Requirements v1.3 (ProjectM) [Magus, Sammi-Husky]
-##########################################################
+########################################################
+Custom Requirements v1.3 (ProjectM) [Magus, Sammi-Husky]
+########################################################
 * C27854B0 0000003B
 * DBC20010 DBE20018
 * 38600001 2C040053
@@ -740,9 +787,9 @@ HOOK @ $80856238
 #Y = Hit Requirement
 
 
-#############################################################
+##############################################################
 Bit Variables Beyond 255 and Negative Offset Variables [Magus]
-#############################################################
+##############################################################
 * C27AC9E4 00000003
 * 548C0211 5484027E
 * 41A20008 7C8400D0
@@ -820,12 +867,12 @@ Multiply Frame Speed Modifier Command [Magus]
 #############################################
 HOOK @ $80724820
 {
-  cmpwi r31, 0x2
-  bne+ loc_0x10
-  lfs f1, 76(r24)
+  cmpwi r31, 2
+  bne end
+  lfs f1, 0x4C(r24)
   fmuls f30, f1, f30
-loc_0x10:
-  fmr f1, f30
+end:
+  fmr f1, f30	# Original op
 }
 
 ######################################
@@ -896,8 +943,8 @@ int 0x20000	@ $80FC2230
 ##############################################################
 HOOK @ $8083D134
 {
-  lwz r29, 20(r28)
-  lhz r29, 90(r29)
+  lwz r29, 0x14(r28)
+  lhz r29, 0x5A(r29)
   cmpwi r29, 0xA9	# If in the paralyzer subaction
   bne+ fsOkay		#
   li r3, 0x1		# don't allow footstool.	
@@ -905,47 +952,9 @@ fsOkay:
   stb r0, 4(r27)
 }
 
-##########################################################################
-!No Autosweetspot Ledges v1.3&K [spunit262, Dantarion, Magus, DukeItOut]
-#
-# v1.2: Cleaned up code
-# v1.3: Made an exception for Knuckles' wall climb so it could grab ledges
-##########################################################################
-HOOK @ $807812B0
-{
-    cmpwi r4, 0xA; bne+ normal
-
-    lwz r12, 0x28(r1)		#
-	cmplwi r12, 0x100		# \ Sometimes input buffer goes through here.
-	blt+ normal				# / It's not doing what we expect so this makes it skip that!
-	
-    lwz r11, 0x110(r12)    # Get the instance ID
-    lwz r12, 0x3C(r1)
-    cmpwi r11, 0x2D        # Is it Knuckles?
-    bne+ notEchidna
-
-    lwz r11, 0x7C(r12)
-    lhz r7, 0x3A(r11)
-    cmpwi r7, 0x117        # Is Knuckles climbing a wall?
-    beq normal             # Let them grab the ledge!
-
-notEchidna:
-notWallClimb:    
-      lwz r11, 0x18(r12)
-      lfs f0, 0x10(r11)
-      lfs f1, 0x1C(r11);   fcmpo cr0, f0, f1; bge+ noSweetspot
-      fsubs f0, f1, f0
-      lfs f1, -0x6A04(r2); fcmpo cr0, f0, f1; bge+ normal
-noSweetspot:
-      li r0, 0x0
-normal:
-      rlwinm. r0, r0, 25, 31, 31
-}
-
-
-####################################################
+#################################################
 !No Air Dodge in tumble [spunit262, Phantom Wings]
-####################################################
+#################################################
 * C2781310 00000006
 * 80980000 2C040021
 * 40A20020 8097007C
@@ -954,9 +963,9 @@ normal:
 * 41A10008 38600000
 * 39610040 00000000
 
-######################################
+####################################
 !Tech Window v0.10 [spunit262, Magus]
-######################################
+####################################
 * C277F190 00000011
 * 80810010 2C040046
 * 41A00078 2C04004C
@@ -981,60 +990,65 @@ normal:
 #######################################
 HOOK @ $8077F77C
 {
- cmpwi r28, 0x21
-  bne+ loc_0xA4
-  lwz r10, 0x70(r31)
+  cmpwi r28, 0x21		# Check if action ID is airdodge
+  bne+ end
+  
+  lwz r10, 0x70(r31)	# Unknown check
   lwz r10, 0x20(r10)
   lwz r9, 0x18(r10)
   cmpwi r9, 0x4A
-  blt- loc_0xA4
-  lwz r9, 20(r10)
-  lwz r8, 104(r31)
-  lfs f1, 56(r8)
-  lfs f2, 60(r8)
-  lis r7, 0x3FA3
+  blt- end
+  
+  lwz r9, 0x14(r10)		# Addr for storing airdodge magnitude
+  lwz r8, 0x68(r31)		# Addr of controller coords
+  lfs f1, 0x38(r8)		# Get stick X
+  lfs f2, 0x3C(r8)		# Get stick Y
+  
+  lis r7, 0x3FA3		# Load scaling factor (1.28) for X/Y distance
   ori r7, r7, 0xD70A
-  stw r7, 16(r2)
-  lfs f3, 16(r2)
-  fmuls f1, f1, f3
-  fmuls f2, f2, f3
-  fmuls f3, f1, f1
-  fmuls f4, f2, f2
-  fadds f3, f3, f4
-  word 0xFC601834 # fsqrte f3, f3  # TODO: fix fsqrte f3, f3 in GCTRM
-  lfs f4, -23464(r2)
-  fcmpo cr0, f3, f4
-  bge- loc_0x9C
-  fmuls f1, f1, f3
-  fmuls f2, f2, f3
-  fcmpo cr0, f1, f4
-  ble+ loc_0x74
-  fmr f1, f4
+  stw r7, 0x10(r2)
+  lfs f3, 0x10(r2)		# f3 = 1.28
+  fmuls f1, f1, f3		# f1 = x * 1.28
+  fmuls f2, f2, f3		# f2 = y * 1.28
+  fmuls f3, f1, f1		# f3 = X^2
+  fmuls f4, f2, f2		# f4 = Y^2
+  fadds f3, f3, f4		# f3 = x^2 + y^2
+  word 0xFC601834 		# frsqrte f3, f3 (f3 = 1/Magnitude)
+						# TODO: fix frsqrte f3, f3 in GCTRM
 
-loc_0x74:
-  fcmpo cr0, f2, f4
-  ble+ loc_0x80
-  fmr f2, f4
+  lfs f4, -0x5BA8(r2)	# float 1.0 into f4
+  fcmpo cr0, f3, f4		# If f3 (1/M) > 1.0, then M (magnitude) is sufficiently small
+  bge- setValues		# and doesn't need to be clamped.
+  fmuls f1, f1, f3		# X = X / M
+  fmuls f2, f2, f3		# Y = Y / M
+  
+  fcmpo cr0, f1, f4		# If X > 1.0,
+  ble+ clampMaxY
+  fmr f1, f4			# then force X to 1.0
 
-loc_0x80:
-  lfs f4, -23452(r2)
-  fcmpo cr0, f1, f4
-  bge+ loc_0x90
-  fmr f1, f4
+clampMaxY:
+  fcmpo cr0, f2, f4		# If Y > 1.0,
+  ble+ checkMinBounds
+  fmr f2, f4			# then force Y to 1.0
 
-loc_0x90:
-  fcmpo cr0, f2, f4
-  bge+ loc_0x9C
-  fmr f2, f4
+checkMinBounds:
+  lfs f4, -0x5B9C(r2)	# float -1.0 into f4
+  fcmpo cr0, f1, f4		# If X < -1.0,
+  bge+ clampMinY
+  fmr f1, f4			# then force X to -1.0
 
-loc_0x9C:
-  stfs f1, 0xB0(r9)
-  stfs f2, 0xB4(r9)
+clampMinY:
+  fcmpo cr0, f2, f4		# If Y < -1.0,
+  bge+ setValues
+  fmr f2, f4			# then force Y to -1.0
 
-loc_0xA4:
-  lwz r3, 0x44(r30)
+setValues:
+  stfs f1, 0xB0(r9)		# store X
+  stfs f2, 0xB4(r9)		# store Y
+
+end:
+  lwz r3, 0x44(r30)	# Original op
 }
-
 
 ################################################
 !Momentum Capture v4.4 [Phantom wings, spunit262]
@@ -1047,24 +1061,19 @@ HOOK @ $808669D8
   lwz r4, 0x2D0(r4)
   lwz r4, 0x4(r4)
   lwz r4, 0x30(r4)
-  b loc_0x20
 
-loc_0x1C:
-  li r4, 0xFFFF
-
-loc_0x20:
-  lwz r3, 124(r29)
-  lhz r7, 6(r3)
-  lwz r3, 56(r3)
+  lwz r3, 0x7C(r29)
+  lhz r7, 0x06(r3)
+  lwz r3, 0x38(r3)
   cmpwi r3, 0xB
   bne+ loc_0x74
   lis r0, 0x4540
-  stw r0, 12(r27)
-  lfs f2, 12(r27)
+  stw r0, 0x0C(r27)
+  lfs f2, 0x0C(r27)
   subi r5, r2, 0x1554
 
 loc_0x44:
-  lwzu r6, 4(r5)
+  lwzu r6, 0x04(r5)
   srawi. r0, r6, 24
   blt- loc_0x58
   cmpw r0, r4
@@ -1072,26 +1081,25 @@ loc_0x44:
 
 loc_0x58:
   rlwinm r0, r6, 0, 9, 31
-  xoris r0, r0, 17728
-  stw r0, 12(r27)
-  lfs f0, 12(r27)
+  xoris r0, r0, 0x4540
+  stw r0, 0x0C(r27)
+  lfs f0, 0x0C(r27)
   fsub f0, f0, f2
-  lfs f1, 8(r27)
+  lfs f1, 0x08(r27)
   fmul f1, f1, f0
 
 loc_0x74:
   cmpwi r3, 0x22
   blt- loc_0x8C
   cmpwi r4, 0x2F
-  bne+ loc_0x90
+  bne+ %END%
   cmpwi r7, 0x112
-  blt+ loc_0x90
+  blt+ %END%
 
 loc_0x8C:
-  stfs f1, 8(r27)
-
-loc_0x90:
+  stfs f1, 0x08(r27)    # Original op
 }
+
 HOOK @ $8077F794
 {
   lwz r0, 0x34(r30)
@@ -1124,7 +1132,7 @@ op b 0x6C @ $8076E228
 ######################################################
 !Disable Vertical Boost on Tumble KB [Dantarion, Magus]
 ######################################################
-op lfs	f2, -0x72C0 (r30) @ $8086DBDC
+op lfs f2, -0x72C0 (r30) @ $8086DBDC
 
 #################################################################################################
 Reset Variables on Action Changes & RCO Lag Fix v2 [standardtoaster, ds22, Magus, DukeItOut, Eon]
@@ -1207,16 +1215,16 @@ end:
 ##################################################################
 HOOK @ $808E9470
 {
-  lwz r7, 96(r25)
-  lwz r7, 124(r7)
-  lhz r7, 6(r7)
-  cmpwi r7, 0x82
-  ble- loc_0x1C
-  cmpwi r3, 0x2
-  b %END%
-
-loc_0x1C:
-  cmpwi r3, 0x1
+	lwz r7, 0x60(r25)
+	lwz r7, 0x7C(r7)
+	lhz r7, 0x06(r7)
+	cmpwi r7, 0x82
+	ble- zair
+	cmpwi r3, 2
+	b %END%
+	
+zair:
+	cmpwi r3, 1
 }
 
 #######################
@@ -1292,30 +1300,85 @@ HOOK @ $809C1868
 op fneg	f2,f2 	@ $80794634
 op fmr	f0,f2 	@ $8079463C
 
-######################################################################
-!Traction 2x on Non-Dash Character Momentum > Max Walking Speed [Magus]
-######################################################################
-* C2794D3C 00000010
-* 3C808100 60840000
-* 7C1A2000 41800060
-* 3C808170 60840000
-* 7C1A2000 41810050
-* 809A004C 7C04F000
-* 40820044 809A001C
-* 808400D0 C0040024
-* FC201A10 FC000840
-* 4082002C C0240020
-* C01E0008 FC000210
-* FC000840 40810018
-* C01E0008 EC23182A
-* EC00082A C03E000C
-* 48000010 C01E0008
-* C03E000C EC00182A
-* 60000000 00000000
+##################################################################################################
+Traction 2x on Non-Dash Character Momentum > Max Walking Speed 1.3 [Magus, DukeItOut, White Sheep]
+##################################################################################################
+# 1.1: Only applies to more common actions instead of all grounded
+# 1.2: Landing now is given its own traction modifier instead of 2X
+# 1.3: Disabled unique landing traction modifier but retained dash and run brake not having 2X
+##################################################################################################
+HOOK @ $80794D3C
+{ 
+  lwz r12, 0x8(r31)            # \
+  lwz r12, 0x3C(r12)        # |
+  lwz r12, 0xA4(r12)        # |
+  mtctr r12                    # |
+  bctrl                        # |
+  cmpwi r3, 0; bne+ normal    # /    
+  
+  lwz r4, 0x7C(r31)
+  lwz r5, 0x38(r4)    # Current action
+  lhz r6, 0x06(r4)	  # Previous action
+  cmpwi r5, 3; beq- normal # Dash
+  cmpwi r5, 5; beq- normal # Braking from a run
 
-################################################################
+calc2xTraction:
+  lwz r4, 0x4C(r26)                # \ Check of unknown current application.
+  cmpw r4, r30;  bne- normal    # / Please document reasoning. Related to knockback on the ground.
+  lwz r4, 0x1C(r26)    # Get to the character properties.
+  lwz r4, 0xD0(r4)    # Attributes Table
+  lfs f4, 0x24(r4)    # Ground Friction 
+  
+  fabs f1, f3;  fcmpo cr0, f4, f1;  bne- normal # Compare absolute friction with ground friction attribute
+  lfs f1, 0x20(r4)    # Max Walk Speed
+  lfs f0, 0x08(r30)    # X Movement Speed  
+  fabs f0, f0;  fcmpo cr0, f0, f1;  ble- normal # Compare absolute X Speed with max walk speed
+  lfs f0, 0x08(r30)    # X Movement Speed (again!)
+  
+/*
+  cmpwi r6, 0x21; bne+ notAirDodgeLanding # \
+  cmpwi r5, 0x19; bne+ notAirDodgeLanding # /
+
+landing:
+  lis r12, 0xBF19	# \
+  ori r12, r12, 0x999A	# | -0.6
+  stw r12, 0x8(r1)	# /
+  lfs f1, 0x8(r1)	# /
+  fmuls f1, f1, f4 	# 0 * Friction
+  
+  lis r12, 0x3FEA		# \
+  ori r12, r12, 0x7EFA	# | 1.832
+  stw r12, 0x8(r1)		# /
+  lfs f5, 0x8(r1)
+  fadds f1, f1, f5		# + 1.832
+  
+  # 0.07 Ganon
+  # 0.14 2X Ganon normally
+  # 0.119 1.7X Ganon felt accurate
+  
+  b calcTract
+
+notAirDodgeLanding: 
+*/
+  li r3, 512			# 512 / 256 (2.0)
+  sth r3, 0x8(r1)
+  psq_l f1, 0x8(r1), 0, 7 # Signed 16-bit to Paired Single Float Conversion  (type 7: value / 256)
+
+calcTract:  
+  fmuls f1, f3, f1	  # 2x directional friction placed in f1 (1.5x for landing animations)
+  fadds f0, f0, f1    # Original operation modified. Apply ground friction!
+  lfs f1, 0x0C(r30)    # Y Movement Speed
+  b %END%
+
+normal:
+  lfs f0, 0x08(r30)    # X Movement Speed
+  lfs f1, 0x0C(r30)    # Y Movement Speed
+  fadds f0, f0, f3    # Original operation, apply ground friction!! 
+}
+
+###############################################################
 !Dash Exit into Wait, Dash, and Taunt Keep Full Velocity [Magus]
-################################################################
+###############################################################
 * C284FFA4 0000000D
 * 9421FFF0 BFC10008
 * 7FE802A6 3FC08085
@@ -1342,9 +1405,9 @@ HOOK @ $8086CF44
 	fneg f3, f1
 }
 
-###########################################
+#########################################
 Powershield Reflect Sets Variable [Magus]
-###########################################
+#########################################
 * C2840820 0000000D
 * 3D808180 80830060
 * 7C046000 40800050
@@ -1360,9 +1423,9 @@ Powershield Reflect Sets Variable [Magus]
 * 98E60002 80630060
 * 60000000 00000000
 
-################################################
+##############################################
 !GuardOn Animations Allow In Transition [Magus]
-################################################
+##############################################
 * C2874B34 00000006
 * 819B007C A18C0036
 * 2C0C001A 40A20018
@@ -1371,9 +1434,9 @@ Powershield Reflect Sets Variable [Magus]
 * 41800008 4E800421
 * 60000000 00000000
 
-#############################################################
+##########################################################
 !Jump Direction Determined Last Frame of Jump Squat [Magus]
-#############################################################
+##########################################################
 * C286BBB8 00000008
 * 3CA09019 60A5A158
 * DBE50000 C0230010
@@ -1391,9 +1454,9 @@ Powershield Reflect Sets Variable [Magus]
 float 0.3 @ $80F9FF0C
 float 0.0 @ $80F9FF10
 
-#############################################################
+###########################################################
 Dream Land Wind Uses TopN-X for Collision Detection [Magus]
-#############################################################
+###########################################################
 * C2041D68 00000007
 * C0040000 3D208001
 * 61291044 7D4802A6
@@ -1408,17 +1471,17 @@ Dream Land Wind Uses TopN-X for Collision Detection [Magus]
 * 40A20008 C004FFF4
 * 60000000 00000000
 
-#############################################################
-KO Ownership Timer doesn't Trigger on Certain Actions [Magus]
-#############################################################
-HOOK @ $8083C320
+##########################################################################
+KO Ownership Timer doesn't Trigger on Certain Actions v1.1 [Magus, mawwwk]
+##########################################################################
+HOOK @ $8083C31C
 {
-  cmpwi r25, 0x4A;  beq- 0x14	# Hitting the ground in tumble
-  cmpwi r25, 0x60;  beq- 0xC	# Teching the ground
-  cmpwi r25, 0x61;  bne+ 0x10	# Tech roll
-  li r3, 0xFFFF
-  cmpwi r3, 0xFFFF; b 0x8
-  cmpwi r0, 0xFFFF
+  lwz r0, 0x30(r1)				# Original op
+  cmpwi r25, 0x4A;  beq- reset	# Hitting the ground in tumble
+  cmpwi r25, 0x60;  beq- reset	# Teching the ground
+  cmpwi r25, 0x61;  bne+ %END%	# Tech roll
+reset:
+  li r0, -1
 }
 
 #####################
@@ -1429,21 +1492,21 @@ CODE @ $805A7DD0
     fcmpu	cr6,f0,f2
 }
 
-############################################
+###########################################
 !Hitstun Modifier [Phantom Wings, spunit262] 
-############################################
+###########################################
 * 02B88F48 00030001
 * 04B87AA8 3ECCCCCD # Hitstun mult written by code menu, so disabled here
 
-##########################################
+##################################
 !Tripping Rate is 0 V3.1 [Kapedani]
-##########################################
+##################################
 * op stfs f1, 0x04D0(r3) @ $8081bd54
 * op lfs f1, -0x4BBC(r31) @ $809a9a44
 
-##################################################
+#################################################
 Triple Jump Glitch Fix [Phantom Wings, spunit262]
-##################################################
+#################################################
 op addi	r4, r3, 3 @ $80858DCC
 
 ######################################################################
@@ -1552,34 +1615,36 @@ notTooFast:
   stfs f2, 0x190(r1)		# original operation
 }
 
-##################################################
-[Project+] Disable Screen-KOs in teams [ds22, Eon]
-##################################################
+###############################################################
+[Project+] Disable Screen-KOs in teams v1.1 [ds22, Eon, mawwwk]
+###############################################################
 HOOK @ $8087C310
 {
-  lis r15, 0x80b8
-  lwz r15, 0x7C28(r15)
-  lwz r15, 0x6E(r15)
-  andi. r15, r15, 0x8
-  beq normalCheck
-  #if items enabled = casuals, dont enable
-  lis r15, 0x805A
-  lwz r15, 0xE0(r15)
-  lwz r15, 0x08(r15)
-  lbz r15, 0x16(r15)
-  cmpwi r15, 0
-  bne normalCheck
-
-  lis r15, 0x9018
-  addi r15, r15, 0xB73
-  lbz r15, 0(r15)
-  cmpwi r15, 0x1;  beq- forceStarKO
-normalCheck:
-  cmpw r3, r26;  b %END%
+  lis r15, 0x9018       # \ Check if teams enabled
+  lbz r15, 0xB73(r15)   # | 
+  cmpwi r15, 1          # |
+  blt end               # /
+  
+  lis r15, 0x805A       # \ If any items enabled,
+  lwz r15, 0xE0(r15)    # | leave screen KOs enabled
+  lwz r15, 0x08(r15)    # |
+  lbz r15, 0x16(r15)    # |
+  cmpwi r15, 0          # |
+  bne end               # /
+  
+  lis r15, 0x80B8       # \ ?? Unknown check
+  lwz r15, 0x7C28(r15)  # | 
+  lwz r15, 0x6E(r15)    # | 
+  andi. r15, r15, 0x8   # | 
+  beq end               # /
 
 forceStarKO:
-  li r15, 0x0
-  cmpwi r15, 0x1
+  li r15, 0
+  cmpwi r15, 1
+  b %END%
+
+end:
+  cmpw r3, r26          # Original op
 }
 
 ######################################
@@ -1600,7 +1665,7 @@ HOOK @ $8089DBD0
 
 slideoff:
   li r3, 1
-  b %end%
+  b %END%
   
 dontSlideOffLater:
   lwz r3, 0xD8(r30)
@@ -1613,34 +1678,32 @@ dontSlideOffLater:
 
 dontSlideoff:
   li r3, 0x0
-
 }
 
 #############################################################
 ![Project+] Player Can Drift if Hitstun Ends Prematurely [Eon]
 #############################################################
-HOOK @ $808674f4
+HOOK @ $808674F4
 {
-_start:
 	lwz r8, 8(r5)
 	cmpwi r8, 0xA1
-	blt _AllowDrift    #if action less than any hitstun action, allow drift
+	blt AllowDrift   # If action less than any hitstun action, allow drift
 	cmpwi r8, 0xA9
-	bgt _AllowDrift    #if action greater than any hitstun action, allow drift 
-	b _end
-_AllowDrift:
-	li r3, 0           #result of comparison is ble'd, so 0 is loaded in to force result to be true
-_end:
+	ble end   		 # If action greater than any hitstun action, allow drift 
+AllowDrift:
+	li r3, 0         # Result of comparison is ble'd, so 0 is loaded in to force result to be true
+end:
 	cmpwi r3, 0
 }
 
 ###############################################################################################################
-[Project+] Customizable Attacker Hitlag Modifier [DukeItOut]
+[Project+] Customizable Attacker Hitlag Modifier 1.1 [DukeItOut]
 #
 # Place value 48495421 into RA-Basic[10] to eliminate hitlag for the attacker
 # Place value 48495478 into RA-Basic[10] to make the scalar in RA-Basic[12] be an additional multiplier
 # 	for the attacker's hitlag
 # Place value 6869743A into RA-Basic[10] to make the value in RA-Basic[12] be the attacker's hitlag
+#	If this is negative, instead subtracts that frame amount from the existing lag.
 ###############################################################################################################
 HOOK @ $8083FFBC
 {
@@ -1650,52 +1713,56 @@ HOOK @ $8083FFBC
 	lwz r6, 0xC(r6)			# / 
 	lwz r5, 40(r6)			# We want RA-Basic[10] 	(10*4 = 40)
 	lis r12, 0x4849			# \ "HIT!" (48495421)
-	ori r12, r12, 0x5421		# /
+	ori r12, r12, 0x5421	# /
 	cmpw r5, r12			# If that's what the ASCII in RA-Basic[10] says . . . .
 	beq- NoHitlag			# Then there will be no hitlag!
 	lis r12, 0x4849			# \ "HITx" (48495478)
-	ori r12, r12, 0x5478		# /
+	ori r12, r12, 0x5478	# /
 	cmpw r5, r12
 	beq- MultiplyHitlag
 	lis r12, 0x6869			# \ "hit:" (6869743A)
-	ori r12, r12, 0x743A		# /
+	ori r12, r12, 0x743A	# /
 	cmpw r5, r12
 	bne+ %END%
 SetHitlag:
-	lwz r4, 48(r6)			# Access RA-Basic[12] (12*4 = 48)
+	lwz r5, 48(r6)			# Access RA-Basic[12] (12*4 = 48)
+	cmpwi r5, 0
+	bge+ setFrames
+	add r5, r4, r5			# Frames of hitlag + RA-Basic[12] if RA-Basic[12] < 0, else hitlag = RA-Basic[12]
+setFrames:
+	mr r4, r5
 	b ModifiedHitlag
 MultiplyHitlag:
 	lwz r5, 48(r6)			# \ Access RA-Basic[12] (12*4 = 48)
 	mullw r4, r4, r5		# / and multiply the current hitlag by it
-	li r5, 0			# \
+	li r5, 0				# \
 	ori r5, r5, 60000		# | Scalars are really just ints * 60000			
 	divw r4, r4, r5			# / Convert back into an int!
 ModifiedHitlag:
-	cmpw r4, 0			# \
+	cmpwi r4, 0			# \
 	bge- %END%			# / Safety to prevent people trying to force negative hitlag
 NoHitlag:
 	li r4, 0			# No frames of hitlag!
 }
 
-############################################################
-Defender Electric Hitlag disabled by 2.0x trip chance [Eon]
-############################################################
+###########################################################
+!Defender Electric Hitlag disabled by 2.0x trip chance [Eon]
+###########################################################
 HOOK @ $8076E410
 {
-	lwz r3, 0x60(r4) 	#load hitbox triprate
-	lis r4, 0x4000		#load 2.0 into r26
-	cmpw r3,r4 		#compare
-	beq _force 		#if equal, pretend not electric hitlag
-	cmplwi r0,3 		#original compare, check for electric type
-	b _end
-_force:
-	cmpwi r4,0 		#always not equal
-_end:
+	lwz r3, 0x60(r4) 	# load hitbox triprate
+	lis r4, 0x4000		# load 2.0 into r26
+	cmpw r3, r4 		# compare
+	beq force 			# if equal, pretend not electric hitlag
+	cmplwi r0, 3 		# original compare, check for electric type
+	b %END%
+force:
+	cmpwi r4, 0 		# always not equal
 }
 
-#########################################################
+############################################################
 Knockback during Timer Slo-mo is also slowed down v2.0 [Eon]
-#########################################################
+############################################################
 #Multiply Knockback Decay Rate by current Timer-speed
 HOOK @ $80869c10
 {
@@ -1718,7 +1785,6 @@ HOOK @ $80869c10
 #knockback is movement ID 2, so changing bitmasks appropriately adds it to normal movement types
 op li r29, 3 @ $8070f0ac #was 1, added 2 to the bitmask 
 op li r30, -12 @ $8070f0d8 #was -10, added 2 to the bitmask 
-
 
 #if isSkip, dont decrement hitstun 
 HOOK @ $80838960
@@ -1759,10 +1825,9 @@ skip:
   li r3, 1
 }
 
-
-##############################################################
+#########################################################################
 ![Project+] DK Cargo Uses default Grab Hold time reduction per frame [Eon]
-##############################################################
+#########################################################################
 HOOK @ $8089156c
 {
   lis r12, 0x80B8
@@ -1770,9 +1835,9 @@ HOOK @ $8089156c
   lfs f2, 0(r12)
 }
 
-###################################################################
+#################################################################
 ![Project+] Grabbed Opponents face opposite way from grabber [Eon]
-###################################################################
+#################################################################
 HOOK @ $8077161c
 {
 #getParentLr
@@ -1813,9 +1878,9 @@ HOOK @ $8076CEB0
   bctr
 }
 
-##################################################################################
+#################################################################################
 [Project+] Floating Point Imprecision compensation for Collision tests v1.1 [Eon]
-##################################################################################
+#################################################################################
 #ECB-Model split at Edge Fix for stationary plats
 op ble 0x280 @ $80125430 
 
@@ -1824,21 +1889,18 @@ op ble 0x280 @ $80125430
 #########################################################
 HOOK @ $80710840
 {
-
 	lwz r4, 0x70(r3)
 	lwz r4, 0x38(r4)
-
 	cmpwi r4, 0x40
 	beq getHit
 	cmpwi r4, 0x3b
 	beq getHit
 
-armour: #grab armour/what faux super armour did
-	li r4, 1
-	b %end%
+	li r4, 1			# Grab armour/what faux super armour did
+	b %END%
+	
 getHit:
-#clear release damage 
-	lwz r3, 0x38(r3)
+	lwz r3, 0x38(r3)	# Clear release damage 
 	lwz r3, 0x40(r3)
 	li r4, 0
 	lwz r12, 0(r3)
@@ -1847,23 +1909,21 @@ getHit:
 	bctrl
 	li r4, 0
 	stw r4, 0x94(r3)
-
 	lwz r3, 0xD8(r31)
-
 	li r4, 0
 }
-op mr r0, r5 @ $80772238 #in hitlag bit toggle removed
-op nop @ $807722a4 #hitlag frames removal removed
 
+op mr r0, r5 @ $80772238 # in hitlag bit toggle removed
+op nop @ $807722a4 # hitlag frames removal removed
 
-#######################################################################
+##############################################################################
 ![Project+] Zair Requires Z press instead of A press while holding shield [Eon]
-#######################################################################
+##############################################################################
 word 0x30 @ $80faa730
 
-################################################
+##############################################
 [Project+] Moving Platform Landing Fixes [Eon]
-################################################
+##############################################
 HOOK @ $80129A34
 {
     addi r3, r1, 0x198 #prevPlatLocation
@@ -1886,7 +1946,6 @@ HOOK @ $80129A34
     fcmpo cr0, f1, f2 
     blt moveECB #if previous ecb was above previous platform position, then do ecb shit
 
-
 dontLand:
     lis r12, 0x8012
     ori r12, r12, 0x9ADC
@@ -1896,9 +1955,9 @@ moveECB:
     mr r3, r31
 }
 
-########################################
+#########################################
 ![Project+] Spinning Turnaround fix [Eon]
-########################################
+#########################################
 #Note that this code breaks multi-jump character ledgejump bairs and is therefore disabled until further developments are made
 float 0.0 @ $80AD76B4 #set turn to occur first frame of rotation
 HOOK @ $80884250 #cancel turn if entering grab
@@ -1925,7 +1984,7 @@ op addi r15, r1, 0xA0 @ $806E0F5C
 op addi r5, r1, 0xA0 @ $806E0FCC
 
 #############################################
-Spring Props don't set X position [DukeitOut]
+Spring Props don't set X position [DukeItOut]
 #############################################
 CODE @ $80882AC8
 {
@@ -1938,9 +1997,9 @@ CODE @ $80882C84
     stfs f1, 0x10(r3)    # / 
 }
 
-########################################################
+#######################################################
 Change Subaction Pass Frame also Passes FSM v 1.1 [Eon]
-########################################################
+#######################################################
 HOOK @ $80724224
 {
     fmr f31, f1
@@ -1953,15 +2012,16 @@ HOOK @ $80724224
     bctrl 
     fsubs f0, f1, f1
     fcmpo cr0, f1, f0
-    ble %end% #if new speed <= 0, don't pass it
+    ble %END% #if new speed <= 0, don't pass it
     #set as passed frame speed 
     fmr f30, f1
 } 
 
-##################################################
+################################################
 adjustCeil uses correct offset calculation [Eon]
-##################################################
-op lfs f0, 0x18(r1) @ $8089E6E4 #previously used bottom of ecb in calculation, now uses y position from getPosition
+################################################
+# Previously used bottom of ecb in calculation, now uses y position from getPosition
+op lfs f0, 0x18(r1) @ $8089E6E4 
 
 ####################################################################
 changeMaterialTex returns if getResTex returned a null pointer [Eon]
@@ -1978,34 +2038,26 @@ end:
    stw r3, 0x44(r1)
 }
 
-##################################################
-!Melee Invince Mechanics [Eon]
-##################################################
-op b 0x60 @ $80741744 # makes it so you can't "rehit" an opponent if they change from invincible to vulnerable
+#############################
+Melee Invince Mechanics [Eon]
+#############################
+# Makes it so you can't "rehit" an opponent if they change from invincible to vulnerable
+op b 0x60 @ $80741744 
 
 #.include Source/ProjectM/Damage.asm
 #.include Source/ProjectM/DirectionalInfluence.asm
-#.include Source/ProjectM/DirectionalInput.asm
+# Commented out the first code.
+.include Source/ProjectM/DirectionalInput.asm
 #.include Source/ProjectM/Elements.asm
 #.include Source/ProjectM/Grab.asm
 #.include Source/ProjectM/Knockback.asm
 #.include Source/ProjectM/Ledge.asm
+#.include Source/ProjectM/Modifier/Reflect.asm
 #.include Source/ProjectM/Modifier/Hitlag.asm
 .include Source/ProjectM/Modifier/Physics.asm
-#.include Source/ProjectM/Modifier/Reflect.asm
 # These are custom to the wrong characters, inspect
 #.include Source/ProjectM/Modifier/ThrowRelease.asm
 .include Source/ProjectM/Modifier/VariableSet.asm
-
-################################
-Controller Input Lag Fix [Magus]
-# Included in DirectionalInput
-################################
-HOOK @ $8002AD8C
-{
-  add r3, r3, r0
-  subi r3, r3, 0x404
-}
 
 #############################################################################
 ########################          UI Codes          #########################
@@ -2021,11 +2073,14 @@ Timer Always Displays 6th Digit [ds22]
 ######################################
 op nop @ $800DE17C
 
+# Commented out for reference, remove anytime
+#.include Source/LegacyTE/50CC.asm
+
 #.include Source/Extras/Stockless.asm
 
-###################################################################
+#################################################################
 !KO Star Count Is Number of Match Wins v1.4 [standardtoaster, Eon]
-###################################################################
+#################################################################
 op NOP @ $80053AC0
 op NOP @ $80053A7C
 HOOK @ $80836350
@@ -2033,7 +2088,7 @@ HOOK @ $80836350
   lwz r8, 0x8(r28)
   lis r9, 0x8180
   cmpw r8, r9
-  blt _end
+  blt end
   lwz r10, 0x1C(r31); lwz r10, 0x28(r10) 
   lwz r10, 0x10(r10); lbz r10, 0x55(r10)
   lis r9, 0x9018; ori r9, r9, 0xB4C
@@ -2041,9 +2096,10 @@ HOOK @ $80836350
   lhzx r8, r9, r10
   addi r8, r8, 0x1
   sthx r8, r9, r10
-_end:
+end:
   li r4, 0x10F
 }
+
 HOOK @ $80693A48
 {
   rlwinm r3, r25, 2, 0, 29
@@ -2056,29 +2112,28 @@ Lagless Character Selection [Magus]
 ###################################
 op fcmpo cr0, f0, f0 @ $8069D424
 
-######################################
+#####################################
 Menu Camera Rotation Modifier [Magus]
-######################################
+#####################################
 float 24.0 @ $805A2034
 
-
-#####################################
+###################################
 Menu Scroll Speeds Modifier [Magus]
-#####################################
+###################################
 * 065A2240 00000008
 * 00000E01 041402FF
 
-########################################
+#######################################
 Name Scroll Transition Modifier [Magus]
-########################################
+#######################################
 float[2] 0.5, 3.5 @ $806A1ED8	# Related to upwards scrolling animation pauses
 float[2] 5.5, 8.5 @ $806A1EEC	# Related to downwards scrolling animation pauses (+5.0)
 
-##################################################################
+#################################################################
 Faster Name Scrolling with Shoulder Buttons v1.2 [wiiztec, Magus]
 #
 # 1.2: Modified to account for the custom control menu revamp
-##################################################################
+#################################################################
 HOOK @ $806A021C
 {
   	rlwinm. r8, r23, 0, 25, 26;	bne- Fast	# L/R on a GC/CC
@@ -2114,23 +2169,23 @@ Normal:
   	stw r5, 0x44(r26)	# Original operation
 }
 
-##############################
+#############################
 Reverse Name Sort [Dantarion]
-##############################
+#############################
 op sub. r0, r4, r0 @ $8069F600
 
-###########################################
+##########################################
 Reset Tag when Unplugged [standardtoaster]
-###########################################
+##########################################
 HOOK @ $80695264
 {
 	stw r0, 0x1C8(r28) 
 	lwz r3, 0x1E4(r28)
 }
 
-######################################################################
+#####################################################################
 Japanese character support in name maker [Dantarion, standardtoaster]
-######################################################################
+#####################################################################
 CODE @ $80674534
 {
 	addi r4, r28, 0
@@ -2140,20 +2195,20 @@ CODE @ $80674534
 }
 int[6] 2, 4, 0, 1, 3, 0 @ $8067B790
 
-#######################################
+######################################
 Allow disabled names [standardtoaster]
-#######################################
+######################################
 op b 0xC @ $8069B82C
 op NOP   @ $806781E4
 
-#####################################
+####################################
 Existing Tag Usage [standardtoaster]
-#####################################
+####################################
 op mr r19, r3 @ $8069B868
 
-#############################
+############################
 CSS Cursor Speed [Dantarion]
-#############################
+############################
 float 1.0 @ $806A1014
 
 #########################################
@@ -2167,75 +2222,7 @@ HOOK @ $807A3E20
 	lwz r30, 0x10(r2)
 }
 
-#################################################################
-![Legacy TE] Transforming Characters Switch Stocks [PyotrLuzhin]
-#################################################################
-* C20E2090 00000013
-* 38E00000 81810094
-* 7C0802A6 90020000
-* 9421FF80 BC610010
-* 3F608098 637B8E8C
-* 7C0CD800 4082005C
-* 3F609018 8B7BF37F
-* 2C1B0002 4082000C
-* 3B600001 48000008
-* 3B600005 6F5A8000
-* 93820004 93420008
-* 7FBCEB78 807C008C
-* C8220004 EC21E028
-* 3D80800B 618C7900
-* 7D8903A6 4E800421
-* 3B9C0004 3B7BFFFF
-* 2C1B0000 41A1FFD8
-* 80020000 B8610010
-* 80210000 7C0803A6
-* 60000000 00000000
-
-#####################################################################
-[Legacy TE] Team Glow CSS Toggle [PyotrLuzhin, Fracture, Yohan1044] (edited to be only team glow by MarioDox)
-#####################################################################
-op li r0,0 @ $80689b90
-op li r27,0 @ $8069a2e0
-op li r27,0 @ $8069a3f0
-op b 0x58 @ $806974d4
-op li r0,0 @ $80684968
-op nop @ $806d5c28
-
-HOOK @ $8081F4B8                # Address = $(ba + 0x0081F4B8)
-{
-	addi r11, r1, 0x58              # 0x39610058
-	lis r12, 0x9018                 # 0x3D809019
-	lbz r12, 0xb73(r12)             # 0x898CA0E5
-	cmpwi r12, 0x1                  # 0x2C0C0001
-	bne %END%                       # 0x40820070
-	mflr r0                         # 0x7C0802A6
-	stw r0, 0x0(r2)                 # 0x90020000
-	stwu r1, -0x80(r1)              # 0x9421FF80
-	stmw r3, 0x10(r1)               # 0xBC610010
-	lwz r6, 0x28(r31)               # 0x80DF0028
-	lbz r7, 0xa(r31)                # 0x88FF000A
-	cmpwi r7, 0xff                  # 0x2C0700FF
-	bne 0x8                         # 0x40820008
-	li r7, 0x0                      # 0x38E00000
-	mulli r7, r7, 0x8               # 0x1CE70008
-	add r7, r31, r7                 # 0x7CFF3A14
-	lwz r3, 0x34(r7)                # 0x80670034
-	li r5, 0x10                     # 0x38A00010
-	li r4, 0x88                     # 0x38800088
-	lwz r6, 0x14(r6)                # 0x80C60014
-	add r4, r4, r6                  # 0x7C843214
-	lwz r3, 0x60(r3)                # 0x80630060
-	lwz r3, 0xd8(r3)                # 0x806300D8
-	lwz r3, 0x88(r3)                # 0x80630088
-	lwz r12, 0x0(r3)                # 0x81830000
-	lwz r12, 0x54(r12)              # 0x818C0054
-	mtctr r12                       # 0x7D8903A6
-	bctrl                           # 0x4E800421
-	lwz r0, 0x0(r2)                 # 0x80020000
-	lmw r3, 0x10(r1)                # 0xB8610010
-	lwz r1, 0x0(r1)                 # 0x80210000
-	mtlr r0                         # 0x7C0803A6
-}
+.include Source/Project+/Teams.asm
 
 ####################################################################################
 [Legacy TE] CSS keeps character choice for inactive ports between matches [Fracture]
@@ -2374,17 +2361,18 @@ HOOK @ $8069BE30
   	lis r27, 0x8069
   	ori r27, r27, 0xBE38
   	lwz r29, 8(r1)
-  	andi. r3, r29, 0x60	// if either L (40) or R (20) are held
+  	andi. r3, r29, 0x20	# If either L (40) or R (20) are held
   	li r3, 0x0
   	beq- notSoFast
-  	li r3, 0x1		// initiate the status to allow rapid scrolling
+  	li r3, 0x1			# Initiate the status to allow rapid scrolling
 notSoFast:
-  	stw r3, 0(r27)		// which is stored at 8069BE38
+  	stw r3, 0(r27)		# which is stored at 8069BE38
   	lwz r29, 20(r1)
   	and r3, r29, r0
   	lwz r27, 12(r1)
   	neg r0, r3
 }
+
 HOOK @ $8069A37C
 {
   	lis r6, 0x8069
@@ -2396,9 +2384,10 @@ HOOK @ $8069A37C
   	b %END%
 hastyScroll:
   	li r6, 0x4	
- 	divw r6, r3, r6		// jump rate = 1/r6 * total
+ 	divw r6, r3, r6		# Jump rate = 1/r6 * total
   	subc. r26, r26, r6
 }
+
 HOOK @ $8069A268
 {
   	lis r6, 0x8069
@@ -2410,10 +2399,67 @@ HOOK @ $8069A268
   	b %END%
 hastyScroll:
   	li r6, 0x4	
-  	divw r6, r3, r6		// jump rate = 1/r6 * total
+  	divw r6, r3, r6		# Jump rate = 1/r6 * total
   	add r26, r26, r6
 }
 
+#############################################################################
+!Disable CSS Hand resizing and Hand size based on roster size (BEX) v1.1 [Eon]
+#############################################################################
+.alias rosterSize = 5 
+.alias tablePointer = 6
+.alias tableOffset = 3
+.alias rosterSizeCheck = 4
+
+HOOK @ $8069c030
+{
+  mflr r3
+list: 
+  bl func
+word 43; word 0x3f800000 # Hand size 1.0 if CSS count is <=43 (base P+ roster size)
+word 45; word 0x3F733333 # Hand size 0.95 if CSS count is <=45
+word 55; word 0x3F666666 # Hand size 0.90 if CSS count is <=55
+word 65; word 0x3F59999A # Hand Size 0.85 if CSS count is <=65
+word 75; word 0x3F4CCCCD # Hand Size 0.80 if CSS count is <=75
+word 85; word 0x3F400000 # Hand Size 0.75 if CSS count is <=85
+word 95; word 0x3F333333 # Hand Size 0.70 if CSS count is <=95
+word 105; word 0x3F266666 # Hand Size 0.65 if CSS count is <=105
+word 115; word 0x3F19999A # Hand Size 0.60 if CSS count is <=115
+word 125; word 0x3F0CCCCD # Hand Size 0.55 if CSS count is <=125
+word -1; word 0x3F000000 # Hand size 0.5 if CSS count is > all options
+
+func:
+  mflr tablePointer  # get address of list
+  mtlr r3            # fix link register
+
+  lhz rosterSize, 0x43a(r24) # load roster size
+  li tableOffset, 0
+loop: #works forwards through list
+  lwzx rosterSizeCheck, tablePointer, tableOffset    #current list entry
+
+  cmpwi rosterSizeCheck, 0
+  blt finished
+  
+  cmpw rosterSize, rosterSizeCheck        #\ if roster count <= list entry, set value
+  ble finished       #/
+  addi r3, r3, 0x8   #next entry 
+  b loop
+
+finished:          #write size value from list into hand size value
+  lis r5, 0x806A
+  addi tableOffset, tableOffset, 0x4
+  lwzx r4, tablePointer, tableOffset
+  stw r4, 0xFC8(r5)
+  stw r4, 0xFD0(r5)
+}
+
+HOOK @ $806868C4
+{
+  lis r25, 0x806A
+  lfs f31, 0xFC8(r25)
+}
+
+op fmr f0, f30 @ $8069DAB4
 
 ##############################################################
 [Project+] Timer Displays frames instead of centiseconds [Eon]
@@ -2432,34 +2478,45 @@ op fmr f0, f3 @ $8010c888
 .include Source/P+Ex/HiddenAltSets.asm
 .include Source/LegacyTE/Masquerade.asm
 .include Source/LegacyTE/TagsControls.asm
-
 .include Source/LegacyTE/CSSCustomControls.asm
 
 #############################################################################
 ###################          Visual/Audio Codes          ####################
 #############################################################################
 
-###############################################
+############################################
 !Franklin Badge SFX Modifier V2 [Magus, ds22]
-###############################################
-* C2840824 00000004
-* 2C05001A 41800014
-* 2C05001D 4181000C
-* 38801F86 48000008
-* 3880000B 00000000
+############################################
+HOOK @ $80840824
+{
+  cmpwi r5, 0x1A;  blt- FranklinBadgeSFX	# \ Check if shielding
+  cmpwi r5, 0x1D;  bgt- FranklinBadgeSFX	# /
+  
+  li r4, 0x1F86		# Power Shield SFX
+  b %END%
 
-##################################
+FranklinBadgeSFX:
+  li r4, 0xB		# Franklin Badge SFX
+
+}
+
+###############################
 Team Coloured Shields V2 [ds22]
-##################################
-* C281DEEC 00000003
-* 2C170002 4182000C
-* 7EE4BB78 48000008
-* 38800003 00000000
-* 0481DEF4 7EE4BB78
+###############################
+HOOK @ $8081DEEC
+{
+  cmpwi r23, 0x2;  beq- loc_0x10
+  mr r4, r23
+  b %END%
 
-###################################
+loc_0x10:
+  li r4, 0x3	# use 3 instead of 2!
+}
+op mr r4, r23 @ $8081DEF4
+
+#########################################################
 Team Colour Shade Check Fix (BrawlEx) [ds22, Sammi Husky]
-###################################
+#########################################################
 * C26D5BE0 00000002
 * 7C7F1B78 7D6C5B78
 * 60000000 00000000
@@ -2472,40 +2529,62 @@ Team Colour Shade Check Fix (BrawlEx) [ds22, Sammi Husky]
 * 60000000 00000000
 
 ##################################
-Team Colour Shade Modifier [ds22]
+!Team Colour Shade Modifier [ds22]
 ##################################
 * 06F9FF64 0000000C
 * 00000080 80808080
 * FFFFFF80 00000000
 
-#######################################
+#####################################
 Phantom Hit SFX & GFX Modifier [ds22]
-#######################################
+#####################################
 op li r4, 21 	@ $8076205C
 op li r4, 0 	@ $8076BCCC
 
-###############################
-Wall Jump GFX Modifier [ds22]
-###############################
+##############################
+!Wall Jump GFX Modifier [ds22]
+##############################
 op li r4, 0 @ $80879CBC
 
-########################################################
-SFX Survival -> Choose Your Character [Standardtoaster]
-########################################################
-op li r4, 0x2046 @ $80683998
-op li r4, 0x2046 @ $8068E590
+#############################################
+CSS SFX Modifiers [Standardtoaster, Kapedani]
+#############################################
+op li r4, 0x2046 @ $80683998    # "Choose your character!" initial
+op li r4, 0x2046 @ $8068E590    # "Choose your character!" on rules menu back-out
+#op NOP           @ $8068AE54    # (Muted) swoosh on character selection
+#op li r4, -1     @ $8068D18C    # (Muted) swoosh on character selection
 
-############################################################################
-!No Audience SFX on Stage Selection v2 [Standardtoaster, DukeItOut, Kapedani]
-############################################################################
+###############################################################
+Mute announcer when updating rules without mode change [mawwwk]
+###############################################################
+# Booting into CSS rules menu
+HOOK @ $806A5DDC
+{
+	lbz r0, 2(r6)		# Original op
+	lis r12, 0x8054		# Store initial mode ID in STEX memory
+	stb r0, -0xFF0(r12)	# (8053F010)
+}
+
+# Backing out of CSS rules menu
+HOOK @ $8068E59C
+{
+	lis r5, 0x8054				# Get whatever the mode ID was
+	lbz r5, -0xFF0(r5)			# when the menu was booted up (8053F010).
+	lis r3, 0x9018				# Get current mode ID
+	lbz r3, -0xC9E(r3)			# from settings (9017F362)
+
+	cmpw r3, r5					# Check if mode IDs match.
+	lis r3, 0x806A				# Original op
+	bne %END%
+	li r4, 2					# If IDs match, play back-out sfx instead of announcer
+}
+
+#############################################################################################
+No Audience SFX on Stage Selection v2.5 [Standardtoaster, DukeItOut, Kapedani, ilikepizza107]
+#############################################################################################
 op NOP @ $806b46d0
 op NOP @ $806b53b8
-
-###################################################################
-!No Swoosh SFX on Character Selection v2 [standardtoaster, Kapedani]
-###################################################################
-op NOP         @ $8068ae54
-op li r4, -1     @ $8068D18C
+op NOP @ $806b5520
 
 ############################################
 Random has Announcer Call [standardtoaster]
@@ -2520,18 +2599,9 @@ loc_0x10:
   	lwz r3, 8(r3)
 }
 
-#########################################
-SFX Fade Fix PMEXv0.5 [ds22, PyotrLuzhin]
-#########################################
-* C21C7574 00000004
-* 2C1A2431 41800010
-* 2C1A26F8 41810008
-* 38000005 901F0000
-* 60000000 00000000
-
-###########################
+##########################
 On-hit SFX Modifier [ds22]
-###########################
+##########################
 int 0x3D @ $80AD72F4
 int 0x40 @ $80AD7304
 int 0x4E @ $80AD7364
@@ -2546,24 +2616,50 @@ Locked Stage Music Fix [Magus]
 ##############################
 op li r0, 0xFFF @ $8004FAE4
 
+##############################################################
+!Distance Player Icons Are Enforced Is More Lenient [DukeItOut]
+##############################################################
+#
+# Affects the distance that player icons are mandatory to be
+# less aggressive and more like older titles.
+#
+# 80.0 is retained in teams since the indicators are more
+# important there with everything going on.
+#
+# Elsewhere, it is at 145.0, improving visual clarity in 1v1s
+# by making more of the character visible during battle.
+#
+# Melee-like situations that force the indicators on, such as
+# during knockback, still apply as usual.
+#
+# This code has no effect on player tags.
+##############################################################
+HOOK @ $80960388
+{
+    lis r3, 0x805A
+    lwz r3, 0xE0(r3)
+    lwz r3, 0x10(r3)
+    lbz r3, 0x33(r3);    cmpwi r3, 1;    beq- teams     # check if in teams
+    lis r3, 0x4311        # 145.0
+    stw r3, 0x110(r31)
+    b %END%
+teams:
+    stfs f1, 0x110(r31)    # Original operation. Sets distance needed to see player indicators.
+}
+
+
 .include Source/Project+/CSE.asm
 .include Source/Project+/ResultsMusic.asm
 .include Source/Project+/SFXExpand.asm
-
 
 #############################################################################
 ################          Character-Specific Codes          #################
 #############################################################################
 
-###############################################
+############################################
 Cape Reversed Control Time [standardtoaster]
-###############################################
+############################################
 op li r4, 20 @ $8085B814
-
-###############################################################
-[Legacy TE] Peach costumes no longer use a FitEntry [DukeItOut]
-###############################################################
-uint8_t 0x0 @ $80AD803C
 
 .include Source/Project+/YoshiEggs.asm
 
@@ -2572,14 +2668,14 @@ uint8_t 0x0 @ $80AD803C
 ###############################################################
 float Infinite @ $80B88738
 
-#########################################
+#####################################
 !Spacies Up-B Air Friction Fix [Magus]
-#########################################
+#####################################
 op fneg	f0,f1 @ $80A1B848
 
-###########################
+#########################
 !Falco Low Laser Fix [Eon]
-###########################
+#########################
 HOOK @ $80a5d1b4
 {
   lwz r3, 0xD8(r29)
@@ -2618,9 +2714,9 @@ orig:
   lfs f0, -0x1930(r27)
 }
 
-#########################
+########################
 !Fox Low Lasers Fix [Eon]
-#########################
+########################
 HOOK @ $80A297B4
 {
   lwz r3, 0xD8(r29)
@@ -2659,20 +2755,20 @@ orig:
   lfs f0, -0x1D40(r27)
 }
 
-#######################################################
+##################################################
 !Ignore Ganon Neutral-B Air Mobility Coding [Magus]
-#######################################################
-* 04A60CF8 4E800020
+##################################################
+op blr @ $80A60CF8
 
-##################################################################
+################################################################
 !Squirtle Side-B Footstool Uses Normal Requirement 0x2713 [Magus]
-##################################################################
-* 048590C8 48000024
-* 0489F010 48000090
+################################################################
+op b 0x24 @ $808590C8
+op b 0x90 @ $8089F010
 
-#############################################################
+###########################################################
 !Pokemon Trainer Infinite Stamina [Phantom Wings, spunit262]
-#############################################################
+###########################################################
 op nop @ $80A8BDAC
 
 ####################################################################
@@ -2697,13 +2793,13 @@ HOOK @ $8081DF6C
   li r0, 92
   lwz r3, 0x8(r29)
   cmpwi r3, 45
-  bne %end%
+  bne %END%
   li r0, 124
 }
 
-#######################################################
+####################################################
 !Independent Pokemon Engine HTP, Classic & MMS [ds22]
-#######################################################
+####################################################
 * C26DDDF4 00000006
 * 2C03001D 40A20008
 * 3860001E 2C03001F
@@ -2711,13 +2807,13 @@ HOOK @ $8081DF6C
 * 2C030021 40A20008
 * 38600022 987D0098
 * 60000000 00000000
-#* C26E1178 00000006 # scSimple/classic mode portion, unnecessary
-#* 2C12001D 40A20008
-#* 3A40001E 2C12001F
-#* 40A20008 3A400020
-#* 2C120021 40A20008
-#* 3A400022 9A550098
-#* 60000000 00000000
+* C26E1178 00000006
+* 2C12001D 40A20008
+* 3A40001E 2C12001F
+* 40A20008 3A400020
+* 2C120021 40A20008
+* 3A400022 9A550098
+* 60000000 00000000
 * C295E184 00000006
 * 2C1F001D 40A20008
 * 3BE0001E 2C1F001F
@@ -2744,18 +2840,22 @@ word[24] 0x1D, 0x1E, 0x1F, 0x1C, 0x1D, -1, -1, -1, |
 ############################
 !Aura Sphere Cancel [ds22]
 ############################
-* C2AA658C 00000007
-* 2C1A001A 41820030
-* 2C1A001F 41820028
-* 2C1A0020 41820020
-* 2C1A0021 41820018
-* 2C1A0118 41820010
-* 2C1A011E 41820008
-* 40820004 00000000
-* 04AA6590 40820040
+HOOK @ $80AA658C
+{
+  cmpwi r26, 0x1A;  beq- %END%
+  cmpwi r26, 0x1F;  beq- %END%
+  cmpwi r26, 0x20;  beq- %END%
+  cmpwi r26, 0x21;  beq- %END%
+  cmpwi r26, 0x118; beq- %END%
+  cmpwi r26, 0x11E;  
+  # beq- loc_0x34 ?????????
+  # bne- loc_0x34 ?????????
+}
+
+op bne- 0x40 @ $80AA6590
 
 #######################################################################
-![Project+] Aura Sphere Only Pulsates Horizontally v1.2 [DukeItOut, Eon]
+[Project+] Aura Sphere Only Pulsates Horizontally v1.2 [DukeItOut, Eon]
 #
 # 1.1: Fixes issue where Kirby's Shadow Ball wouldn't match Mewtwo's
 # 1.2: Improves Kirby check to no longer require LA-Basic[8] to be set
@@ -2773,13 +2873,7 @@ HOOK @ $80AABBA0
 
   cmplwi r3, 0x26		# \ Mewtwo's ID
   beq- ShadowBall		# /
-  cmplwi r3, 0x2A		# \ Ridley's ID
-  beq- ShadowBall		# /
-  cmplwi r3, 0x9F		# \ Mega Mewtwo's ID
-  beq- ShadowBall		# /
   cmplwi r3, 0x21		# \ Lucario's ID
-  beq+ AuraSphere		# /
-  cmplwi r3, 0xA3		# \ Mega Lucario's ID
   beq+ AuraSphere		# /
   cmplwi r3, 0x05		# \ Kirby's ID
   beq+ Kirb				# /
@@ -2807,13 +2901,7 @@ Kirb:
   
   cmplwi r3, 0x26		# \ Mewtwo's ID
   beq- ShadowBall		# /
-  cmplwi r3, 0x2A		# \ Ridley's ID
-  beq- ShadowBall		# /
-  cmplwi r3, 0x9F		# \ Mega Mewtwo's ID
-  beq- ShadowBall		# /
   cmplwi r3, 0x21		# \ Lucario's ID
-  beq+ AuraSphere		# /
-  cmplwi r3, 0xA3		# \ Mega Lucario's ID
   beq+ AuraSphere		# /
   
 ShadowBall:		
@@ -2845,9 +2933,9 @@ op nop @ $80A068C0
 op nop @ $80A068C4
 op bge-	0x9C @ $80A06160
 
-########################################
+###########################################
 !Samus Bombs account for Shields [DukeItOut]
-########################################
+###########################################
 op rlwinm. r0, r30, 0, 29, 31 @ $809F4B7C
 
 ################################
@@ -2913,6 +3001,102 @@ loc_0x58:
   stw r6, 0xC(r3)	# /
 }
 
+# Disabled for obvious reasons
+###########################################################
+!Olimar Antenna Light Changes with Pikmin Color V1.1 [Magus]
+###########################################################
+HOOK @ $80913198
+{
+  lwz r12, 0x70(r21)	# \
+  lwz r12, 0x20(r12)	# |
+  lwz r12, 0x0C(r12)	# | Access character ID
+  lwz r12, 0x2D0(r12)	# |
+  lwz r12, 0x08(r12)	# |
+  lis r3, 0x9200	# | \ Safety check for Nana
+  cmpw r12, r3		# | |
+  bge- loc_0x12C	# | |
+  lis r3, 0x8120	# | |
+  cmpw r12, r3		# | |
+  blt- loc_0x12C	# | /
+  lwz r12, 0x110(r12)	# / 
+  cmpwi r12, 0x19		# \ 
+  bne+ loc_0x12C		# / Only do the below for Olimar
+  lwz r12, 32(r20)
+  lwz r12, 12(r12)
+  lwz r11, 212(r21)
+  addi r11, r11, 0x1D00
+  lwz r3, -8(r11)
+  li r0, 0xFFFF
+  rlwinm r3, r3, 10, 27, 31
+  cmpwi r3, 0x6
+  bge- loc_0x44
+  mulli r3, r3, 0xC
+  lwzx r11, r11, r3
+  lwz r0, 9468(r11)
+
+loc_0x44:
+  lwz r11, 372(r12)
+  lwz r3, 376(r12)
+  stw r0, 376(r12)
+  cmpw r11, r0;  beq+ loc_0x12C
+  cmpw r3, r0;  bne- loc_0x12C
+  stw r0, 372(r12)
+  stwu r1, -124(r1)
+  stmw r3, 8(r1)
+  mflr r31
+  mr r30, r0
+  lwz r29, 148(r21)
+  li r28, 0xE
+
+loc_0x7C:
+  lis r3, 0x805A
+  lwz r3, 328(r3)
+  lwz r4, 72(r29)
+  lis r5, 0x100
+  subi r5, r5, 0x100
+  li r6, 0x0
+  li r7, 0x0
+  lis r8, 0x1A
+  or r8, r8, r28
+  lis r12, 0x8006
+  ori r12, r12, 0xE20
+  mtctr r12
+  bctrl 
+  addi r28, r28, 0x1
+  cmpwi r28, 0x14
+  bne+ loc_0x7C
+  addi r30, r30, 0xF
+  li r22, 0xFFFF
+  lis r12, 0x3FC0
+  stw r12, 20(r2)
+  li r11, 0x0
+  stw r11, 24(r2)
+  stw r11, 28(r2)
+  stw r11, 32(r2)
+  li r14, 0x2329
+  mr r3, r29
+  lis r4, 0x1A
+  or r4, r4, r30
+  li r5, 0x1E
+  addi r6, r2, 0x18
+  mr r7, r6
+  li r8, 0x0
+  li r9, 0x2
+  li r10, 0x0
+  lfs f1, 20(r2)
+  stw r22, 16(r2)
+  lis r12, 0x807A
+  ori r12, r12, 0x3DC0
+  mtctr r12
+  bctrl 
+  mtlr r31
+  lmw r3, 8(r1)
+  addi r1, r1, 0x7C
+
+loc_0x12C:
+  mr r3, r20
+}
+
 ##############################################################################
 ![Project+] All ground types but HRC act as basic for Pikmin pull chances [Eon]
 ##############################################################################
@@ -2925,9 +3109,9 @@ end:
     mr r29, r3
 }
 
-#######################################################
+####################################################
 !Snake's U-Smash can Have Horizontal Velocity [Magus]
-#######################################################
+####################################################
 * C28E6FA0 00000004
 * 81830068 2C0C2329
 * 4082000C C003006C
@@ -2951,8 +3135,10 @@ op b 0x38	@ $808A087C
 .include Source/Project+/Debug/modifiedDebug.asm
 .include Source/Project+/CStick.asm		# Don't move this to BOOST, it will cause aerial drift for some reason
 .include Source/Project+/Items.asm
-
-.include Source/P+Ex/Heritage.asm
+.include Source/Project+/Co-OpSave.asm
+#.include Source/Project+/Physics.asm
+.include Source/Community/Heritage.asm
 .include Source/Community/ItemEx.asm
 .include Source/Community/Syringe.asm
-.include Source/Project+/MultiGCT.asm      	# MAKE SURE THIS IS AT THE VERY BOTTOM OF THIS CODESET!!!
+
+.include Source/Project+/MultiGCT.asm		# MAKE SURE THIS IS AT THE VERY BOTTOM OF THIS CODESET!!!

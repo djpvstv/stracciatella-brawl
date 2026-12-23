@@ -53,9 +53,6 @@
 #this can be used to add this UCF mechanic to other actions or just when you change functionality of the main shield
 #PSA-C Copy-paste : E=00070100:0-80FC2138,
 
-# Requires Source/Injects/Fighter/Contstants.asm
-# and also Source/ProjectM/DirectionalInput.asm
-
 HOOK @ $8083A31C
 {
 

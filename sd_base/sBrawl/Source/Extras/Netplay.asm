@@ -9,6 +9,11 @@ op b 0x1C4904	@ $80024028
 ##########################################
 op b 0x298		@ $806CADE8
 
+#################################
+Skip prize unlock screen [mawwwk]
+#################################
+op b 0x10 @ $806f5eb0
+
 Fixed OSReport Syntax on File Reading [DukeItOut]
 * 0042101F 0000000A
 * 04421020 00000000

@@ -1,5 +1,5 @@
 #################################################
-Directional Input Capped at Distance of 1 [Magus]
+!Directional Input Capped at Distance of 1 [Magus]
 #################################################
 HOOK @ $8004819C
 {

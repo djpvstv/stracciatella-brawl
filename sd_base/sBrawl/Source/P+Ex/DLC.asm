@@ -1,17 +1,17 @@
 ###########################################################
-Extra Fighters on Random Select [GeraRReal]
+Extra Fighters on Random Select v1.3 [GeraRReal, Squidgy]
 # Based on work by QuickLava and MarioDox.
 
 # The code relies on having the code on Project+Ex due to
 # depending on a number of codes added to the build.
-# like Melee Random Rewrite (CSS Expansion) [Sammi Husky, Eon]
-
-# Change the number of avaliable characters for this by
-# changing the MaxChar alias on line 33.
 
 # You can store up to 32 extra characters on Random Select.
 # Hold L and press X or Y to swap.
-# Allows L+X, L+Y, AND touching to work on SlotEx fighters
+
+# v1.1 - Use setPoke3 instead of setCharPic, for AsyncRSP
+# compatibility
+# v 1.2 - Fix issue with All-Star Random always loading Mario
+# v 1.3 - Removed SlotEx functionality as it is rendered redundant by latest SlotEx code
 ###########################################################
 .BA<- ExtraFighterData
 .BA -> $804ECFC0 ## Store
@@ -30,7 +30,7 @@ ExtraFighterData:
 
 MyCode:
 .RESET
-.alias MaxChar = 2
+.alias MaxChar = 0
 .alias Write = 0x804ECFC0
 // Grab L, R and Z input from previous getSysPadStatus
 HOOK @ $80689A90
@@ -38,52 +38,6 @@ HOOK @ $80689A90
   lwz r17, 0x48(r1)
   rlwinm r17, r17, 28, 29, 31
   lwz r0, 0xA4(r30)
-  
-#   # ───────────────────────────────────────
-#   # NEW: If L is held AND current char has sub-slots → cycle poke index
-#   # ───────────────────────────────────────
-#   cmpwi r17, 0x4                # L held?
-#   bne skipCycle                 # No → proceed to original + X/Y hooks
-
-#   %saveGPR()
-#   mr r31, r30                   # Backup
-#   mr r30, r3                    # r3 = muSelCharPlayerArea* (player area struct)
-
-#   lwz r29, 0x1B8(r30)           # Current CSS slot ID (pre-table)
-#   cmpwi r29, 0x29               # Skip if random slot
-#   beq cycleEnd
-
-#   %lwd(r16, 0x806948C8)         # SlotsEX table base
-#   rlwinm r5, r29, 2, 0, 29      # offset = slot * 4
-#   add r16, r16, r5              # r16 = &table_entry
-
-#   lbz r12, 0x3(r16)             # Check byte 3 (or any) for FF → has sub-slots?
-#   cmpwi r12, 0xFF
-#   beq cycleEnd                  # No sub-slots → skip
-
-#   lwz r4, 0x1F0(r30)            # Current poke index
-#   addi r4, r4, 1
-#   %moduloInc(r4, 3)             # Next 0→1→2→3→0
-
-#   # Optional: Skip if this specific sub-slot is FF
-#   lbzx r5, r16, r4
-#   cmpwi r5, 0xFF
-#   beq skipThis                  # Could loop to find next valid, but simple wrap for now
-
-#   stw r4, 0x1F0(r30)            # Update selected sub-slot
-#   %sendSystemCharKind()         # Critical: updates muCharKind from table, refreshes CSS visuals
-#   %setSlotEx()                  # If you need extra SlotEx-specific updates
-#   # %setZeldas()                # Uncomment if PT/Zelda/Sheik swaps needed
-
-# skipThis:
-# cycleEnd:
-#   %loadGPR()
-#   # Optional: Play sound (cursor/scroll)
-#   li r4, 0x23                   # snd_se_system_scroll sound ID
-#   # Add playSE call here if desired
-
-# skipCycle:
-#   # Original continues...
 }
 
 .macro lwd(<reg>, <addr>)
@@ -110,10 +64,10 @@ HOOK @ $80689A90
 {
 	lmw r3, 0x8(r1)
 }
-.macro charPic()
+.macro setPoke()
 {
   lis r12, 0x8069
-  ori r12, r12, 0x742C
+  ori r12, r12, 0x4a04
   mtctr r12
   li r12, 0
   bctrl
@@ -154,40 +108,6 @@ HOOK @ $80689A90
   mtctr r12
   li r12, 0
   bctrl
-}
-
-# A macro for the setPoke3 check, for SlotEx
-.macro setSlotEx()
-{
-  cmpwi r0, 4
-  bge 0x40 # Skip if the checks are repeated more than 4 times
-  %lwd(r16, 0x806948C8)
-  mulli r29, r29, 4
-  add r16, r16, r29
-  lbzx r28, r16, r17
-  lbzx r29, r16, r4
-  cmpwi r29, 0xFF
-  bne 0x10
-  %loadGPR()
-  b %END%
-  cmpw r28, r29
-  bne 0xC
-  mr r29, r19
-  b SlotEx
-
-  stw r4, 0x1F0(r3)
-  %sendSystemCharKind()
-  %loadGPR()
-  %saveGPR()
-  %lwd(r5, 0x806948C8)
-  lwz r4, 0x1F0(r3)
-  lwz r6, 0x1B8(r3)
-  mulli r6, r6, 4
-  add r6, r6, r4
-  lbzx r4, r5, r6
-  lwz r6, 0x1BC(r3)
-  lwz r5, 0x1B4(r3)
-  %charPic()
 }
 
 .macro moduloInc(<reg>,<max>)
@@ -252,7 +172,16 @@ HOOK @ $80689A90
 op cmpwi r28, 0x29 @ $806965A8
 op beq 0x14 @ $806965AC
 op b 0x2C @ $806965DC
-op b 0x3C @ $806965CC
+
+HOOK @ $806965EC
+{
+  cmpwi r28, 0x28 # Is this None?
+  beq %END%       # Skip checks and proceed as normal.
+  cmpwi r0, 0     # If it isn't None, check our SetZeldas.
+  bne %END%       # If non-zero...
+  crnor 2, 2, 2   # ...crnor to count as non-zero.
+}
+
 HOOK @ $806965C4
 {
   %lwd(r4,Write)
@@ -361,26 +290,13 @@ CheckSlot: # Check Slots for...
   lwz r29, 0x01B8(r3)
   cmpwi r29, 0x29
   li r0, 0
-  bne SlotEx
+  bne bEND
 ExtraFighter:
   stw r0, 0x1BC(r3)
   lwz r4, 0x1E8(r3)
   %moduloInc(r4,MaxChar)
   stw r4, 0x1E8(r3)
   %setZeldas()
-  b bEND
-SlotEx:
-  mr r8, r0           # use r8 to increment because r0 defaults to 0 - this is all done to skip duplicate slots
-  addi r8, r8, 1      # increment selected SlotEx position by 1
-  mr r0, r8           # move incremented value to r0
-  mr r19, r29
-  lwz r4, 0x1F0(r3)
-  subi r4, r4, 1      # decrement r4 by 1
-  add r4, r4, r8      # add currently selected slot to r4 - basically allows us to "skip" slot to get to the next one
-  %moduloInc(r4,3)
-  mr r17, r4
-  %moduloDec(r17,3)
-  %setSlotEx()
 bEND:
   %loadGPR()
 }
@@ -402,26 +318,13 @@ CheckSlot: # Check Slots for...
   lwz r29, 0x01B8(r3)
   cmpwi r29, 0x29
   li r0, 0
-  bne SlotEx
+  bne bEND
 ExtraFighter:
   stw r0, 0x1BC(r3)
   lwz r4, 0x1E8(r3)
   %moduloDec(r4,MaxChar)
   stw r4, 0x1E8(r3)
   %setZeldas()
-  b bEND
-SlotEx:
-  mr r8, r0           # use r8 to increment because r0 defaults to 0 - this is all done to skip duplicate slots
-  addi r8, r8, 1      # increment selected SlotEx position by 1
-  mr r0, r8           # move incremented value to r0
-  mr r19, r29
-  lwz r4, 0x1F0(r3)
-  addi r4, r4, 1      # increment r4 by 1
-  sub r4, r4, r8      # subtract currently selected slot from r4 - basically allows us to "skip" slot to get to the next one
-  %moduloDec(r4,3)
-  mr r17, r4
-  %moduloInc(r17,3)
-  %setSlotEx()
 bEND:
   %loadGPR()
 }
